@@ -6,7 +6,9 @@ let
         "Beeline - Consulting/MSP (/CS)",
         "Logistics, T&L, Warehouse",
         "FI Invoice, No PO",
-        "Beeline - Identity Creation"
+        "Beeline - Identity Creation",
+        "Beeline - Contingent Labor (/C)",
+        "LOBD & Trading"
     },
     Original = if [Persona] = null
         then ""

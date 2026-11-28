@@ -7,8 +7,8 @@ let
         "Logistics, T&L, Warehouse",
         "FI Invoice, No PO",
         "Beeline - Identity Creation",
-        "Beeline - Contingent Labor (/C)",
-        "LOBD & Trading"
+        "LOBD & Trading",
+        "Contingent Labor"
     },
     Original = if [Persona] = null
         then ""
@@ -18,8 +18,14 @@ let
         each Text.Contains(
             Original, _, Comparer.OrdinalIgnoreCase
         )
+    ),
+    Standardized = List.Transform(
+        Matched,
+        each if _ = "Contingent Labor"
+        then "Beeline - Contingent Labor (/C)"
+        else _
     )
 in
-    if List.IsEmpty(Matched)
+    if List.IsEmpty(Standardized)
     then {null}
-    else Matched
+    else Standardized

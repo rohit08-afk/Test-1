@@ -1,16 +1,55 @@
-Hi Team,
+RO Drillthrough Row Filter =
+VAR SelectedMetric =
+    SELECTEDVALUE(
+        'Category - RO Drillthrough Metrics'[Metric]
+    )
 
-Apologies for the delay in sharing this update. It took slightly longer than anticipated to complete the changes and validation.
+VAR CurrentRO =
+    COALESCE(
+        SELECTEDVALUE('GL1 RO CFM Display'[RO]),
+        SELECTEDVALUE('GL1 RO Attendance Mapping'[RO])
+    )
 
-Please find below a summary of the key updates:
+VAR IsInCategory =
+    CALCULATE(
+        COUNTROWS('GL1 RO Attendance Mapping'),
+        KEEPFILTERS(
+            TREATAS(
+                {CurrentRO},
+                'GL1 RO Attendance Mapping'[RO]
+            )
+        )
+    ) > 0
 
-- Workspace Access & Handover: Provided workspace access to Sneha, Jalaj, Konrad and Sonya as a contingency. Konrad has been briefed on the refresh process and will manage dashboard refreshes during my absence.
-- Persona Standardization: Normalized the persona logic to reflect all seven personas. Please note that the cumulative persona count will not necessarily match the unique supplier count, as multiple personas can be mapped to a single supplier.
-- Sub-Category Family View: Added a dedicated GL1 page modelled on the existing Category Family View. Since ACC is mapped at the RO level and spans multiple Category Families, I have retained the underlying Category Family breakdown while introducing additional KPIs and filtering capabilities.
-- Summary Page Slicers: Enabled common persona filtering across the RO Readiness and Supplier Acknowledgement indicators.
-- Data Reconciliation: Validated the persona-level supplier mapping against the GL1 SIR to ensure consistency with the unique supplier population.
+VAR IsInvited =
+    CALCULATE(
+        MAX('GL1 RO Session Attendance unique'[Invited]),
+        TREATAS(
+            {CurrentRO},
+            'GL1 RO Session Attendance unique'[RO]
+        )
+    )
 
-Please let me know if you have any feedback.
+VAR IsAttended =
+    CALCULATE(
+        MAX('GL1 RO Session Attendance unique'[Attended]),
+        TREATAS(
+            {CurrentRO},
+            'GL1 RO Session Attendance unique'[RO]
+        )
+    )
 
-Thanks,
-Rohit
+RETURN
+IF(
+    ISBLANK(CurrentRO) || NOT IsInCategory,
+    0,
+    SWITCH(
+        SelectedMetric,
+        "Total ROs", 1,
+        "RO Invited", IF(IsInvited = 1, 1, 0),
+        "Attended", IF(IsAttended = 1, 1, 0),
+        "Not Attended", IF(COALESCE(IsAttended, 0) = 0, 1, 0),
+        "Remaining %", IF(COALESCE(IsAttended, 0) = 0, 1, 0),
+        0
+    )
+)

@@ -1,34 +1,23 @@
-GL2 Total ROs =
-DISTINCTCOUNT(
-    'GL2 RO Session Attendance'[RO]
-)
-
-GL2 ROs Attended =
+GL2 Actual Session Attendance =
 COALESCE(
     CALCULATE(
         DISTINCTCOUNT('GL2 RO Session Attendance'[RO]),
-        'GL2 RO Session Attendance'[Effective Attendance] = "Attended"
+        'GL2 RO Session Attendance'[Attended] = "Attended"
     ),
     0
 )
 
+GL2 Matrix Attended =
+IF(
+    ISINSCOPE('GL2 RO Session Attendance'[Session Date]),
+    [GL2 Actual Session Attendance],
+    [GL2 ROs Attended]
+)
 
-GL2 ROs No Attendance =
-[GL2 Total ROs] - [GL2 ROs Attended]
 
-GL2 Overall Completion =
-VAR CompletedROs =
-    FILTER(
-        VALUES('GL2 RO Session Attendance'[RO]),
-        CALCULATE(
-            DISTINCTCOUNT('GL2 RO Session Attendance'[Topic]),
-            'GL2 RO Session Attendance'[Effective Attendance] = "Attended",
-            REMOVEFILTERS('GL2 RO Session Attendance'[Topic])
-        ) = 2
-    )
-RETURN
-    DIVIDE(
-        COUNTROWS(CompletedROs),
-        [GL2 Total ROs],
-        0
-    )
+GL2 Matrix Not Attended =
+[GL2 Total ROs] - [GL2 Matrix Attended]
+
+
+GL2 Matrix Not Attended =
+[GL2 Total ROs] - [GL2 Matrix Attended]

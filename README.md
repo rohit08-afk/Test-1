@@ -1,12 +1,12 @@
 =LET(
-id,$E3700,
-ro,$B3700,
-cf,$C3700,
-persona,$D3700,
+id,$E2,
+ro,$B2,
+cf,$C2,
+persona,$D2,
 src,SWITCH(TRUE,
-ISNUMBER(SEARCH("Fieldglass Services SES_DEC 10",id)),
+id="Fieldglass Services SES_DEC 10",
 'Fieldglass Services SES_GL2'!$A$1:$AZ$994,
-ISNUMBER(SEARCH("POs & PO Conversion_DEC 1",id)),
+id="POs & PO Conversion_DEC 1",
 'POs & PO Conversion_GL2'!$A$1:$AZ$994,
 ISNUMBER(SEARCH("POs & PO Conversion",id)),
 'POs & PO Conversion'!$A$1:$AZ$930,
@@ -22,4 +22,30 @@ matchRow,XMATCH(1,
 (CHOOSECOLS(data,1)=ro)*
 (CHOOSECOLS(data,2)=cf)*
 (CHOOSECOLS(data,3)=persona),0),
-IFERROR(INDEX(data,matchRow,sessionCol),""))
+IFERROR(INDEX(data,matchRow,sessionCol+1),""))
+
+=LET(
+id,$E2,
+ro,$B2,
+cf,$C2,
+persona,$D2,
+src,SWITCH(TRUE,
+id="Fieldglass Services SES_DEC 10",
+'Fieldglass Services SES_GL2'!$A$1:$AZ$994,
+id="POs & PO Conversion_DEC 1",
+'POs & PO Conversion_GL2'!$A$1:$AZ$994,
+ISNUMBER(SEARCH("POs & PO Conversion",id)),
+'POs & PO Conversion'!$A$1:$AZ$930,
+ISNUMBER(SEARCH("Payables & Invoicing",id)),
+'Payables & Invoicing'!$A$1:$AZ$994,
+ISNUMBER(SEARCH("Fieldglass Services SES",id)),
+'Fieldglass Services SES'!$A$1:$AZ$994,
+ISNUMBER(SEARCH("Professional Services SOW Identity",id)),
+'Professional Services SOW Ident'!$A$1:$AZ$994),
+sessionCol,XMATCH(id,TAKE(src,1),0),
+data,DROP(src,2),
+matchRow,XMATCH(1,
+(CHOOSECOLS(data,1)=ro)*
+(CHOOSECOLS(data,2)=cf)*
+(CHOOSECOLS(data,3)=persona),0),
+IFERROR(INDEX(data,matchRow,sessionCol+2),""))

@@ -1,47 +1,18 @@
-Supplier Session Detail Filter =
-VAR SelectedMetric =
-    SELECTEDVALUE('Supplier Session Metrics'[Metric])
+Supplier Detail Attendance Status =
+VAR SessionDate =
+    SELECTEDVALUE('GL1 Webinar Measures'[Webinar Date])
 
-VAR Invited =
+VAR AttendedRows =
     CALCULATE(
-        [Supplier Session Invited],
-        ALLSELECTED('GL1 Webinar Measures'[Webinar Session])
-    )
-
-VAR Attended =
-    CALCULATE(
-        [Supplier Session Attended],
-        ALLSELECTED('GL1 Webinar Measures'[Webinar Session])
-    )
-
-VAR NotAttended =
-    CALCULATE(
-        [Supplier Session Not Attended],
-        ALLSELECTED('GL1 Webinar Measures'[Webinar Session])
-    )
-
-VAR HighNotAttended =
-    CALCULATE(
-        [Supplier Session High Not Attended],
-        ALLSELECTED('GL1 Webinar Measures'[Webinar Session])
-    )
-
-VAR MediumNotAttended =
-    CALCULATE(
-        [Supplier Session Medium Not Attended],
-        ALLSELECTED('GL1 Webinar Measures'[Webinar Session])
+        COUNTROWS('GL1 Webinar Measures'),
+        'GL1 Webinar Measures'[Attendance Status] = "Attended"
     )
 
 RETURN
     SWITCH(
-        SelectedMetric,
-        "Suppliers Invited", IF(Invited > 0, 1, 0),
-        "Attended", IF(Attended > 0, 1, 0),
-        "Not Attended", IF(NotAttended > 0, 1, 0),
-        "High Not Attended", IF(HighNotAttended > 0, 1, 0),
-        "Medium Not Attended", IF(MediumNotAttended > 0, 1, 0),
-        "Suppliers in Scope", 1,
-        "Attendance Rate", 1,
-        "Weekly Change", 1,
-        0
+        TRUE(),
+        COUNTROWS('GL1 Webinar Measures') = 0, BLANK(),
+        AttendedRows > 0, "Attended",
+        SessionDate > TODAY(), "Upcoming",
+        "Not Attended"
     )

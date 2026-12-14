@@ -1,18 +1,21 @@
-Supplier Detail Attendance Status =
-VAR SessionDate =
-    SELECTEDVALUE('GL1 Webinar Measures'[Webinar Date])
+Supplier Session Attended =
+VAR InvitedSuppliers =
+    CALCULATETABLE(
+        VALUES('GL1 Webinar Measures'[Supplier Name]),
+        'GL1 Webinar Measures'[Invited Status] = "Invited"
+    )
 
-VAR AttendedRows =
-    CALCULATE(
-        COUNTROWS('GL1 Webinar Measures'),
+VAR AttendedSuppliers =
+    CALCULATETABLE(
+        VALUES('GL1 Webinar Measures'[Supplier Name]),
         'GL1 Webinar Measures'[Attendance Status] = "Attended"
     )
 
 RETURN
-    SWITCH(
-        TRUE(),
-        COUNTROWS('GL1 Webinar Measures') = 0, BLANK(),
-        AttendedRows > 0, "Attended",
-        SessionDate > TODAY(), "Upcoming",
-        "Not Attended"
+    IF(
+        ISINSCOPE('GL1 Webinar Measures'[Webinar Session]),
+        COUNTROWS(AttendedSuppliers),
+        COUNTROWS(
+            INTERSECT(InvitedSuppliers, AttendedSuppliers)
+        )
     )

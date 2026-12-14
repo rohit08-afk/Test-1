@@ -1,23 +1,37 @@
-GL2 Actual Session Attendance =
-COALESCE(
-    CALCULATE(
-        DISTINCTCOUNT('GL2 RO Session Attendance'[RO]),
-        'GL2 RO Session Attendance'[Attended] = "Attended"
-    ),
-    0
-)
-
-GL2 Matrix Attended =
-IF(
-    ISINSCOPE('GL2 RO Session Attendance'[Session Date]),
-    [GL2 Actual Session Attendance],
-    [GL2 ROs Attended]
-)
-
-
-GL2 Matrix Not Attended =
-[GL2 Total ROs] - [GL2 Matrix Attended]
-
-
-GL2 Matrix Not Attended =
-[GL2 Total ROs] - [GL2 Matrix Attended]
+=LET(
+ProcessSheet,LAMBDA(sheet,webType,
+LET(
+hdr,INDIRECT("'"&sheet&"'!H1:ZZ1"),
+lastCol,XMATCH(TRUE,hdr<>"",0,-1),
+sessionCount,ROUNDUP(lastCol/3,0),
+src,INDIRECT("'"&sheet&"'!A4:"&
+ADDRESS(10001,7+sessionCount*3,4)),
+data,FILTER(src,CHOOSECOLS(src,2)<>""),
+base,CHOOSECOLS(data,1,2,3,4,5,6,7),
+result,REDUCE("",SEQUENCE(sessionCount),
+LAMBDA(acc,n,
+LET(
+col,8+(n-1)*3,
+heading,INDEX(hdr,1,1+(n-1)*3),
+dateText,TRIM(TEXTAFTER(heading,"_")),
+cleanDate,SUBSTITUTE(SUBSTITUTE(
+SUBSTITUTE(SUBSTITUTE(dateText,
+"th",""),"st",""),"nd",""),"rd",""),
+dt,DATEVALUE(cleanDate&" 2026"),
+finalDate,DATE(YEAR(dt)+
+IF(MONTH(dt)<7,1,0),MONTH(dt),DAY(dt)),
+block,HSTACK(
+base,
+IF(SEQUENCE(ROWS(data)),TEXT(finalDate,"dd-mmm-yyyy")),
+IF(SEQUENCE(ROWS(data)),webType),
+CHOOSECOLS(data,col,col+1,col+2)
+),
+VSTACK(acc,block)
+))),
+DROP(result,1)
+)),
+VSTACK(
+ProcessSheet("Material_Supplier","Materials"),
+ProcessSheet("Service_Supplier","Services"),
+ProcessSheet("Beeline_Supplier","Beeline")
+))

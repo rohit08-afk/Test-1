@@ -14,10 +14,14 @@ LET(
 col,8+(n-1)*3,
 heading,INDEX(hdr,1,1+(n-1)*3),
 dateText,TRIM(TEXTAFTER(heading,"_")),
-cleanDate,SUBSTITUTE(SUBSTITUTE(
-SUBSTITUTE(SUBSTITUTE(dateText,
-"th",""),"st",""),"nd",""),"rd",""),
-dt,DATEVALUE(cleanDate&" 2026"),
+parts,TEXTSPLIT(dateText," ",,TRUE),
+firstPart,INDEX(parts,1,1),
+secondPart,INDEX(parts,1,2),
+dayFirst,ISNUMBER(IFERROR(--LEFT(firstPart,1),"")),
+dayText,IF(dayFirst,firstPart,secondPart),
+monthText,IF(dayFirst,secondPart,firstPart),
+dayNum,--SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(dayText,"th",""),"st",""),"nd",""),"rd",""),
+dt,DATEVALUE(dayNum&" "&monthText&" 2026"),
 finalDate,DATE(YEAR(dt)+
 IF(MONTH(dt)<7,1,0),MONTH(dt),DAY(dt)),
 block,HSTACK(

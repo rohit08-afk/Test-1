@@ -94,4 +94,19 @@ RETURN
         BLANK()
     )
 
-    
+
+    Attendance Rate =
+VAR SessionDate =
+    SELECTEDVALUE('GL1 Webinar Measures'[Webinar Date])
+
+RETURN
+    IF(
+        ISINSCOPE('GL1 Webinar Measures'[Webinar Session])
+            && SessionDate > TODAY(),
+        BLANK(),
+        DIVIDE(
+            [Supplier Session Attended],
+            [Supplier Session Invited],
+            0
+        )
+    )

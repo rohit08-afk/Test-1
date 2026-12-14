@@ -1,49 +1,61 @@
-Supplier Session Drillthrough Value =
-VAR CurrentPersona =
-    SELECTEDVALUE(
-        'GL1 Supplier Webinar Persona Mapping'[Persona]
-    )
+let
+    PersonaList = {
+        "Materials",
+        "Services",
+        "FI-to-PO",
+        "Beeline - Consulting/MSP (/CS)",
+        "Logistics, T&L, Warehouse",
+        "FI Invoice, No PO",
+        "Beeline - Identity Creation",
+        "LOBD & Trading",
+        "Contingent Labor"
+    },
 
-VAR CurrentWebinarType =
-    SELECTEDVALUE(
-        'GL1 Webinar Measures'[Webinar Type]
-    )
+    Original =
+        if [Persona] = null
+        then ""
+        else Text.From([Persona]),
 
-VAR IsSessionLevel =
-    ISINSCOPE('GL1 Webinar Measures'[Webinar Session])
+    WebinarType =
+        if [Webinar Type] = null
+        then ""
+        else Text.Trim(Text.From([Webinar Type])),
 
-VAR ValidCombination =
-    SWITCH(
-        TRUE(),
+    Matched =
+        List.Select(
+            PersonaList,
+            each Text.Contains(
+                Original, _,
+                Comparer.OrdinalIgnoreCase
+            )
+        ),
 
-        CurrentPersona = "Materials"
-            && CurrentWebinarType = "Materials", TRUE(),
+    Standardized =
+        List.Transform(
+            Matched,
+            each if _ = "Contingent Labor"
+            then "Beeline - Contingent Labor (/C)"
+            else _
+        ),
 
-        CurrentPersona = "Services"
-            && CurrentWebinarType = "Services", TRUE(),
-
-        CurrentPersona = "Beeline - Identity Creation"
-            && CurrentWebinarType = "Services", TRUE(),
-
-        CurrentPersona = "Beeline - Consulting/MSP (/CS)"
-            && CurrentWebinarType = "Beeline", TRUE(),
-
-        FALSE()
-    )
-
-RETURN
-IF(
-    IsSessionLevel && NOT(ValidCombination),
-    BLANK(),
-    SWITCH(
-        SELECTEDVALUE('Supplier Session Metrics'[Metric]),
-        "Suppliers Invited", [Supplier Session Invited],
-        "Attended", [Supplier Session Attended],
-        "Not Attended", [Supplier Session Not Attended],
-        "Attendance Rate", [Webinar Attendance Rate],
-        "High Not Attended", [Supplier Session High Not Attended],
-        "Medium Not Attended", [Supplier Session Medium Not Attended],
-        "Weekly Change", [Supplier Session Weekly Change Count],
-        BLANK()
-    )
-)
+    Eligible =
+        List.Select(
+            Standardized,
+            each
+                if WebinarType = "Materials" then
+                    _ = "Materials"
+                else if WebinarType = "Services" then
+                    List.Contains(
+                        {"Services", "Beeline - Identity Creation"},
+                        _
+                    )
+                else if WebinarType = "Beeline" then
+                    List.Contains(
+                        {"Beeline - Consulting/MSP (/CS)",
+                         "Beeline - Contingent Labor (/C)"},
+                        _
+                    )
+                else false
+        )
+in
+    Eligible

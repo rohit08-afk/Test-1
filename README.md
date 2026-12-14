@@ -1,3 +1,9 @@
+Supplier Session Attended =
+CALCULATE(
+    DISTINCTCOUNT('GL1 Webinar Measures'[Supplier Name]),
+    'GL1 Webinar Measures'[Attendance Status] = "Attended"
+)
+
 Supplier Attended Sessions =
 VAR Sessions =
     CALCULATETABLE(

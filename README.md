@@ -1,41 +1,49 @@
-=LET(
-ProcessSheet,LAMBDA(sheet,webType,
-LET(
-hdr,INDIRECT("'"&sheet&"'!H1:ZZ1"),
-lastCol,XMATCH(TRUE,hdr<>"",0,-1),
-sessionCount,ROUNDUP(lastCol/3,0),
-src,INDIRECT("'"&sheet&"'!A4:"&
-ADDRESS(10001,7+sessionCount*3,4)),
-data,FILTER(src,CHOOSECOLS(src,2)<>""),
-base,CHOOSECOLS(data,1,2,3,4,5,6,7),
-result,REDUCE("",SEQUENCE(sessionCount),
-LAMBDA(acc,n,
-LET(
-col,8+(n-1)*3,
-heading,INDEX(hdr,1,1+(n-1)*3),
-dateText,TRIM(TEXTAFTER(heading,"_")),
-parts,TEXTSPLIT(dateText," ",,TRUE),
-firstPart,INDEX(parts,1,1),
-secondPart,INDEX(parts,1,2),
-dayFirst,ISNUMBER(IFERROR(--LEFT(firstPart,1),"")),
-dayText,IF(dayFirst,firstPart,secondPart),
-monthText,IF(dayFirst,secondPart,firstPart),
-dayNum,--SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(dayText,"th",""),"st",""),"nd",""),"rd",""),
-dt,DATEVALUE(dayNum&" "&monthText&" 2026"),
-finalDate,DATE(YEAR(dt)+
-IF(MONTH(dt)<7,1,0),MONTH(dt),DAY(dt)),
-block,HSTACK(
-base,
-IF(SEQUENCE(ROWS(data)),TEXT(finalDate,"dd-mmm-yyyy")),
-IF(SEQUENCE(ROWS(data)),webType),
-CHOOSECOLS(data,col,col+1,col+2)
-),
-VSTACK(acc,block)
-))),
-DROP(result,1)
-)),
-VSTACK(
-ProcessSheet("Material_Supplier","Materials"),
-ProcessSheet("Service_Supplier","Services"),
-ProcessSheet("Beeline_Supplier","Beeline")
-))
+Supplier Session Drillthrough Value =
+VAR CurrentPersona =
+    SELECTEDVALUE(
+        'GL1 Supplier Webinar Persona Mapping'[Persona]
+    )
+
+VAR CurrentWebinarType =
+    SELECTEDVALUE(
+        'GL1 Webinar Measures'[Webinar Type]
+    )
+
+VAR IsSessionLevel =
+    ISINSCOPE('GL1 Webinar Measures'[Webinar Session])
+
+VAR ValidCombination =
+    SWITCH(
+        TRUE(),
+
+        CurrentPersona = "Materials"
+            && CurrentWebinarType = "Materials", TRUE(),
+
+        CurrentPersona = "Services"
+            && CurrentWebinarType = "Services", TRUE(),
+
+        CurrentPersona = "Beeline - Identity Creation"
+            && CurrentWebinarType = "Services", TRUE(),
+
+        CurrentPersona = "Beeline - Consulting/MSP (/CS)"
+            && CurrentWebinarType = "Beeline", TRUE(),
+
+        FALSE()
+    )
+
+RETURN
+IF(
+    IsSessionLevel && NOT(ValidCombination),
+    BLANK(),
+    SWITCH(
+        SELECTEDVALUE('Supplier Session Metrics'[Metric]),
+        "Suppliers Invited", [Supplier Session Invited],
+        "Attended", [Supplier Session Attended],
+        "Not Attended", [Supplier Session Not Attended],
+        "Attendance Rate", [Webinar Attendance Rate],
+        "High Not Attended", [Supplier Session High Not Attended],
+        "Medium Not Attended", [Supplier Session Medium Not Attended],
+        "Weekly Change", [Supplier Session Weekly Change Count],
+        BLANK()
+    )
+)

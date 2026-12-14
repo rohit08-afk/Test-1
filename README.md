@@ -1,4 +1,4 @@
-Supplier Session Attended =
+Supplier Session Not Attended =
 VAR InvitedSuppliers =
     CALCULATETABLE(
         VALUES('GL1 Webinar Measures'[Supplier Name]),
@@ -11,11 +11,15 @@ VAR AttendedSuppliers =
         'GL1 Webinar Measures'[Attendance Status] = "Attended"
     )
 
+VAR SessionDate =
+    SELECTEDVALUE('GL1 Webinar Measures'[Webinar Date])
+
 RETURN
     IF(
-        ISINSCOPE('GL1 Webinar Measures'[Webinar Session]),
-        COUNTROWS(AttendedSuppliers),
+        ISINSCOPE('GL1 Webinar Measures'[Webinar Session])
+            && SessionDate > TODAY(),
+        BLANK(),
         COUNTROWS(
-            INTERSECT(InvitedSuppliers, AttendedSuppliers)
+            EXCEPT(InvitedSuppliers, AttendedSuppliers)
         )
     )

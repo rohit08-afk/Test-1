@@ -17,3 +17,10 @@ FILTER(
     NOT ISBLANK([CFM]) &&
     TRIM([CFM]) <> ""
 )
+
+
+= Table.SelectRows(
+    #"Added Custom1",
+    each [SAP Vendor Key] = null
+    or Text.Trim(Text.From([SAP Vendor Key])) = ""
+)

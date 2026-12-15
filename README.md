@@ -1,17 +1,12 @@
-GL2 CFM Master =
+GL2 Persona Master =
 FILTER(
     DISTINCT(
-        UNION(
-            SELECTCOLUMNS(
-                'GL2 - Supplier Integration Register',
-                "CFM", TRIM('GL2 - Supplier Integration Register'[CFM])
-            ),
-            SELECTCOLUMNS(
-                'GL2 - RO Attendance Mapping',
-                "CFM", TRIM('GL2 - RO Attendance Mapping'[CFM])
-            )
+        SELECTCOLUMNS(
+            'GL2 - Supplier Persona Mapping',
+            "Persona Display",
+            'GL2 - Supplier Persona Mapping'[Persona Display]
         )
     ),
-    NOT ISBLANK([CFM]) &&
-    [CFM] <> ""
+    NOT ISBLANK([Persona Display]) &&
+    [Persona Display] <> ""
 )

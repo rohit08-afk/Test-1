@@ -1,7 +1,4 @@
-Persona Display =
-IF(
-    ISBLANK('GL2 - Supplier Integration Register'[Persona])
-        || TRIM('GL2 - Supplier Integration Register'[Persona]) = "",
-    "Not Assigned***",
-    'GL2 - Supplier Integration Register'[Persona]
-)
+if [Relationship owner mail address] = null
+    or Text.Trim([Relationship owner mail address]) = ""
+then "Not Assigned"
+else Text.Lower(Text.Trim([Relationship owner mail address]))

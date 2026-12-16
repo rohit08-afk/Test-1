@@ -1,21 +1,19 @@
-= Table.AddColumn(
-    #"Added Custom",
-    "Session Date",
-    each
-        let
-            DateText = Text.Trim(
-                Text.AfterDelimiter([Session ID], "_")
+GL2 Actual Session Attendance =
+VAR HasData =
+    CALCULATE(
+        COUNTROWS('GL2 RO Session Attendance'),
+        'GL2 RO Session Attendance'[Attendance]
+            IN {"Attended", "Not Attended"}
+    )
+RETURN
+    IF(
+        HasData > 0,
+        COALESCE(
+            CALCULATE(
+                DISTINCTCOUNT('GL2 RO Session Attendance'[RO]),
+                'GL2 RO Session Attendance'[Attendance] = "Attended"
             ),
-            ParsedDate = try Date.FromText(
-                DateText & " 2026",
-                [Culture="en-US"]
-            ) otherwise null,
-            FinalDate =
-                if ParsedDate = null then null
-                else if Date.Month(ParsedDate) < 8
-                then Date.AddYears(ParsedDate, 1)
-                else ParsedDate
-        in
-            FinalDate,
-    type date
-)
+            0
+        ),
+        BLANK()
+    )

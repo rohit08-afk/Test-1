@@ -1,19 +1,20 @@
-GL2 Actual Session Attendance =
-VAR HasData =
-    CALCULATE(
-        COUNTROWS('GL2 RO Session Attendance'),
-        'GL2 RO Session Attendance'[Attendance]
-            IN {"Attended", "Not Attended"}
-    )
-RETURN
-    IF(
-        HasData > 0,
-        COALESCE(
-            CALCULATE(
-                DISTINCTCOUNT('GL2 RO Session Attendance'[RO]),
-                'GL2 RO Session Attendance'[Attendance] = "Attended"
-            ),
-            0
+RO Session Drillthrough Value =
+SWITCH(
+    SELECTEDVALUE('RO Session Metrics'[Metric]),
+    "Total ROs", [Total ROs],
+    "Invited", [Session RO Invited],
+    "Attended", [Fix],
+    "Not Attended",
+        IF(
+            ISBLANK([Fix]),
+            BLANK(),
+            [Total ROs] - [Fix]
         ),
-        BLANK()
-    )
+    "Change vs Previous Session (Count)",
+        IF(
+            ISBLANK([Fix]),
+            BLANK(),
+            [Session Attendance Change]
+        ),
+    BLANK()
+)

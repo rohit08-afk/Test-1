@@ -5,7 +5,6 @@ IF(
     0
 )
 
-
 GL1 RO Attended Sessions =
 VAR Sessions =
     UNION(
@@ -36,6 +35,3 @@ VAR AttendedSessions =
     )
 RETURN
     COALESCE(AttendedSessions, "None")
-
-
-    

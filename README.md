@@ -1,20 +1,55 @@
-let
-    Raw = try Text.From([Vendor_num]) otherwise "",
-    Parts = if Raw = null then {} else Text.Split(Raw, ","),
-    Cleaned = List.Transform(
-        Parts,
-        (v) => Text.Upper(Text.Trim(v))
-    ),
-    Valid = List.Select(
-        Cleaned,
-        (v) => not List.Contains({"", "#N/A", "N/A"}, v)
-    ),
-    Normalised = List.Transform(
-        Valid,
-        (v) => if Text.Select(v, {"0".."9"}) = v
-        then Text.PadStart(v, 10, "0")
-        else v
+Matching_Status =
+VAR V = 'GL2_Supplier_Validation'[Vendor Normalized]
+VAR TotalVendors = PATHLENGTH ( V )
+VAR MatchedVendors =
+    COUNTROWS (
+        FILTER (
+            DISTINCT ( 'Kevin_Vendor_Lookup'[Vendor_Normalised] ),
+            NOT ISBLANK ( 'Kevin_Vendor_Lookup'[Vendor_Normalised] )
+                && PATHCONTAINS (
+                    V,
+                    'Kevin_Vendor_Lookup'[Vendor_Normalised]
+                )
+        )
     )
-in
-    if List.IsEmpty(Normalised) then null
-    else Text.Combine(List.Distinct(Normalised), "|")
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( V ), "Missing Vendor Number",
+        MatchedVendors = 0, "Not Available",
+        MatchedVendors = TotalVendors, "Available",
+        "Partially Available"
+    )
+
+
+    Source_System_Count =
+VAR V = 'GL2_Supplier_Validation'[Vendor Normalized]
+RETURN
+    IF (
+        ISBLANK ( V ),
+        BLANK (),
+        COALESCE (
+            COUNTROWS (
+                SUMMARIZE (
+                    FILTER (
+                        'Kevin_Vendor_Lookup',
+                        NOT ISBLANK ( 'Kevin_Vendor_Lookup'[Source_System] )
+                            && NOT ISBLANK ( 'Kevin_Vendor_Lookup'[Vendor_Normalised] )
+                            && PATHCONTAINS (
+                                V,
+                                'Kevin_Vendor_Lookup'[Vendor_Normalised]
+                            )
+                    ),
+                    'Kevin_Vendor_Lookup'[Source_System]
+                )
+            ),
+            0
+        )
+    )
+
+
+    GL2_Supplier_Count =
+DISTINCTCOUNT (
+    'GL2_Supplier_Validation'[Index]
+)
+

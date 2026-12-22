@@ -1,29 +1,37 @@
-Kevin_Vendor_Lookup =
-DISTINCT (
-    SELECTCOLUMNS (
+Matching_Status =
+VAR V = 'GL1_Supplier_Validation'[Vendor_Normalised]
+VAR MatchCount =
+    COUNTROWS (
         FILTER (
-            'LINE_ITEM_SPEND_DASHBOARD',
-            NOT ISBLANK ( 'LINE_ITEM_SPEND_DASHBOARD'[VENDOR] )
-        ),
-        "Vendor_Number", 'LINE_ITEM_SPEND_DASHBOARD'[VENDOR],
-        "Source_System", 'LINE_ITEM_SPEND_DASHBOARD'[SOURCE_SYSTEM],
-        "Vendor_Name", 'LINE_ITEM_SPEND_DASHBOARD'[VENDOR_NAME],
-        "Parent_Vendor", 'LINE_ITEM_SPEND_DASHBOARD'[PARENT_VENDOR]
+            'Kevin_Vendor_Lookup',
+            'Kevin_Vendor_Lookup'[Vendor_Normalised] = V
+        )
     )
-)
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( V ), "Missing Vendor Number",
+        MatchCount > 0, "Available",
+        "Not Available"
+    )
 
-Vendor_Normalised =
-VAR V =
-    UPPER ( TRIM ( [Vendor_Number] & "" ) )
-VAR IsNumeric =
-    NOT ISBLANK ( IFERROR ( VALUE ( V ), BLANK () ) )
+
+    Source_System_Count =
+VAR V = 'GL1_Supplier_Validation'[Vendor_Normalised]
 RETURN
     IF (
-        V = "",
+        ISBLANK ( V ),
         BLANK (),
-        IF (
-            IsNumeric && LEN ( V ) < 10,
-            REPT ( "0", 10 - LEN ( V ) ) & V,
-            V
+        COALESCE (
+            CALCULATE (
+                DISTINCTCOUNTNOBLANK (
+                    'Kevin_Vendor_Lookup'[Source_System]
+                ),
+                FILTER (
+                    'Kevin_Vendor_Lookup',
+                    'Kevin_Vendor_Lookup'[Vendor_Normalised] = V
+                )
+            ),
+            0
         )
     )

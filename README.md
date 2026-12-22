@@ -1,15 +1,15 @@
 Sessions Completed =
 VAR CurrentRO =
-    'GL1 RO Attendance Mapping'[RO]
+    'GL2 RO Attendance Mapping'[RO]
 VAR CompletedTopics =
     COUNTROWS(
         SUMMARIZE(
             FILTER(
-                ALL('GL1 RO Attendance Mapping'),
-                'GL1 RO Attendance Mapping'[RO] = CurrentRO
-                    && 'GL1 RO Attendance Mapping'[Attendance] = "Attended"
+                ALL('GL2 RO Attendance Mapping'),
+                'GL2 RO Attendance Mapping'[RO] = CurrentRO
+                    && 'GL2 RO Attendance Mapping'[Attendance] = "Attended"
             ),
-            'GL1 RO Attendance Mapping'[Topic]
+            'GL2 RO Attendance Mapping'[Topic]
         )
     )
 RETURN

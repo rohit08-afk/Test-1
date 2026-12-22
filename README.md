@@ -11,3 +11,19 @@ DISTINCT (
         "Parent_Vendor", 'LINE_ITEM_SPEND_DASHBOARD'[PARENT_VENDOR]
     )
 )
+
+Vendor_Normalised =
+VAR V =
+    UPPER ( TRIM ( [Vendor_Number] & "" ) )
+VAR IsNumeric =
+    NOT ISBLANK ( IFERROR ( VALUE ( V ), BLANK () ) )
+RETURN
+    IF (
+        V = "",
+        BLANK (),
+        IF (
+            IsNumeric && LEN ( V ) < 10,
+            REPT ( "0", 10 - LEN ( V ) ) & V,
+            V
+        )
+    )

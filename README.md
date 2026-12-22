@@ -1,108 +1,23 @@
-Vendor_Name_Validation =
-VAR V = [Vendor Normalized]
-VAR N = UPPER ( TRIM ( [Name] & "" ) )
-VAR NameMatches =
-    COUNTROWS (
-        FILTER (
-            'Kevin_Vendor_Lookup',
-            NOT ISBLANK (
-                'Kevin_Vendor_Lookup'[Vendor_Normalised]
-            )
-                && PATHCONTAINS (
-                    V,
-                    'Kevin_Vendor_Lookup'[Vendor_Normalised]
-                )
-                && (
-                    UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Vendor_Name] ) ) = N
-                    || UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Parent_Vendor] ) ) = N
-                )
-        )
-    )
-RETURN
-    SWITCH (
-        TRUE (),
-        [Matching_Status] = "Missing Vendor Number", "Not Applicable",
-        [Matching_Status] = "Not Available", "Not Applicable",
-        N = "", "Missing Supplier Name",
-        NameMatches > 0, "Name Matched",
-        "Name Review Required"
-    )
+Hi Kevin,
 
+Thanks for your time today and for sharing the PBIX file.
 
-Alternative_Name_Match =
-VAR N = UPPER ( TRIM ( [Name] & "" ) )
-VAR NameMatches =
-    COUNTROWS (
-        FILTER (
-            'Kevin_Vendor_Lookup',
-            UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Vendor_Name] ) ) = N
-                || UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Parent_Vendor] ) ) = N
-        )
-    )
-RETURN
-    SWITCH (
-        TRUE (),
-        [Matching_Status] IN {
-            "Available", "Partially Available"
-        }, "Not Applicable",
-        N = "", "Missing Supplier Name",
-        NameMatches > 0, "Potential Name Match",
-        "No Name Match"
-    )
+We completed a preliminary supplier mapping exercise with the following results:
 
+Mapping Status| GL1| GL2
+Total Suppliers| 553| 811
+Available| 346| 494
+Partially Available| 1| 0
+Not Available| 201| 317
+Missing Vendor Number| 5| 0
+Full Match %| 62.6%| 60.9%
 
-    Vendor_Name_Validation =
-VAR V = [Vendor Normalized]
-VAR N = UPPER ( TRIM ( [Vendor_name] & "" ) )
-VAR NameMatches =
-    COUNTROWS (
-        FILTER (
-            'Kevin_Vendor_Lookup',
-            NOT ISBLANK (
-                'Kevin_Vendor_Lookup'[Vendor_Normalised]
-            )
-                && PATHCONTAINS (
-                    V,
-                    'Kevin_Vendor_Lookup'[Vendor_Normalised]
-                )
-                && (
-                    UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Vendor_Name] ) ) = N
-                    || UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Parent_Vendor] ) ) = N
-                )
-        )
-    )
-RETURN
-    SWITCH (
-        TRUE (),
-        [Matching_Status] = "Missing Vendor Number", "Not Applicable",
-        [Matching_Status] = "Not Available", "Not Applicable",
-        N = "", "Missing Supplier Name",
-        NameMatches > 0, "Name Matched",
-        "Name Review Required"
-    )
+- Supplier name cross-referencing identified 103 and 151 potential additional matches for GL1 and GL2, respectively.
+- Attached are the preliminary supplier exception extracts FYR.
+- We would require Build access to the published semantic model to explore dashboard integration and further validate the mapping.
+- Could you also confirm the refresh frequency of the semantic model?
 
+Subject to receiving access, we aim to confirm the final mapping counts by Wednesday.
 
-
-    Alternative_Name_Match =
-VAR N = UPPER ( TRIM ( [Vendor_name] & "" ) )
-VAR NameMatches =
-    COUNTROWS (
-        FILTER (
-            'Kevin_Vendor_Lookup',
-            UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Vendor_Name] ) ) = N
-                || UPPER ( TRIM ( 'Kevin_Vendor_Lookup'[Parent_Vendor] ) ) = N
-        )
-    )
-RETURN
-    SWITCH (
-        TRUE (),
-        [Matching_Status] IN {
-            "Available", "Partially Available"
-        }, "Not Applicable",
-        N = "", "Missing Supplier Name",
-        NameMatches > 0, "Potential Name Match",
-        "No Name Match"
-    )
-
-    
-    
+Thanks,
+Rohit

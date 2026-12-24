@@ -1,27 +1,20 @@
-RO Not Attended =
-VAR CurrentDate =
-    MAX('GL1 RO Attendance Mapping'[Session Date])
-
-VAR CumulativeAttended =
-    CALCULATE(
-        [RO Attended],
-        FILTER(
-            ALL('GL1 RO Attendance Mapping'[Session Date]),
-            'GL1 RO Attendance Mapping'[Session Date] <= CurrentDate
-        ),
-        FILTER(
-            ALL('GL1 RO Session Attendance unique'[Session Date]),
-            'GL1 RO Session Attendance unique'[Session Date] <= CurrentDate
-        )
-    )
-
-RETURN
-    IF(
-        ISINSCOPE('GL1 RO Attendance Mapping'[Session Date]),
+RO Session Drillthrough Value =
+SWITCH(
+    SELECTEDVALUE('RO Session Metrics'[Metric]),
+    "Total ROs", [Total ROs],
+    "Invited", [Session RO Invited],
+    "Attended", [Fix],
+    "Not Attended",
         IF(
-            CurrentDate > TODAY(),
+            ISBLANK([Fix]),
             BLANK(),
-            [Total ROs] - COALESCE(CumulativeAttended, 0)
+            [RO Not Attended]
         ),
-        [Total ROs] - [RO Attended]
-    )
+    "Change vs Previous Session (Count)",
+        IF(
+            ISBLANK([Fix]),
+            BLANK(),
+            [Session Attendance Change]
+        ),
+    BLANK()
+)

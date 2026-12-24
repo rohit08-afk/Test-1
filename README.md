@@ -1,36 +1,40 @@
-GL2 Session Attendance Change =
+Session Attendance Change =
 VAR CurrentDate =
-    MAX('GL2 RO Session Attendance'[Session Date])
+    MAX('GL1 RO Attendance Mapping'[Session Date])
 
 VAR PreviousDate =
     CALCULATE(
-        MAX('GL2 RO Session Attendance'[Session Date]),
+        MAX('GL1 RO Attendance Mapping'[Session Date]),
         FILTER(
-            ALL('GL2 RO Session Attendance'[Session Date]),
-            'GL2 RO Session Attendance'[Session Date] < CurrentDate
+            ALL('GL1 RO Attendance Mapping'[Session Date]),
+            'GL1 RO Attendance Mapping'[Session Date] < CurrentDate
         )
     )
 
 VAR PreviousAttended =
     CALCULATE(
-        [GL2 Actual Session Attendance],
+        [Fix],
         FILTER(
-            ALL('GL2 RO Session Attendance'[Session Date]),
-            'GL2 RO Session Attendance'[Session Date] <= PreviousDate
+            ALL('GL1 RO Attendance Mapping'[Session Date]),
+            'GL1 RO Attendance Mapping'[Session Date] <= PreviousDate
+        ),
+        FILTER(
+            ALL('GL1 RO Session Attendance unique'[Session Date]),
+            'GL1 RO Session Attendance unique'[Session Date] <= PreviousDate
         )
     )
 
 VAR PreviousNotAttended =
-    [GL2 Total ROs] - COALESCE(PreviousAttended, 0)
+    [Total ROs] - COALESCE(PreviousAttended, 0)
 
 RETURN
     IF(
-        ISINSCOPE('GL2 RO Session Attendance'[Session Date])
-            && NOT ISBLANK([GL2 Actual Session Attendance]),
+        ISINSCOPE('GL1 RO Attendance Mapping'[Session Date])
+            && NOT ISBLANK([Fix]),
         IF(
             ISBLANK(PreviousDate),
             0,
-            PreviousNotAttended - [GL2 Matrix Not Attended]
+            PreviousNotAttended - [RO Not Attended]
         ),
         BLANK()
     )

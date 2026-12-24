@@ -1,23 +1,27 @@
-GL2 Matrix Not Attended =
+RO Not Attended =
 VAR CurrentDate =
-    MAX('GL2 RO Session Attendance'[Session Date])
+    MAX('GL1 RO Attendance Mapping'[Session Date])
 
 VAR CumulativeAttended =
     CALCULATE(
-        [GL2 Actual Session Attendance],
+        [RO Attended],
         FILTER(
-            ALL('GL2 RO Session Attendance'[Session Date]),
-            'GL2 RO Session Attendance'[Session Date] <= CurrentDate
+            ALL('GL1 RO Attendance Mapping'[Session Date]),
+            'GL1 RO Attendance Mapping'[Session Date] <= CurrentDate
+        ),
+        FILTER(
+            ALL('GL1 RO Session Attendance unique'[Session Date]),
+            'GL1 RO Session Attendance unique'[Session Date] <= CurrentDate
         )
     )
 
 RETURN
     IF(
-        ISINSCOPE('GL2 RO Session Attendance'[Session Date]),
+        ISINSCOPE('GL1 RO Attendance Mapping'[Session Date]),
         IF(
-            ISBLANK([GL2 Actual Session Attendance]),
+            CurrentDate > TODAY(),
             BLANK(),
-            [GL2 Total ROs] - COALESCE(CumulativeAttended, 0)
+            [Total ROs] - COALESCE(CumulativeAttended, 0)
         ),
-        [GL2 Total ROs] - [GL2 ROs Attended]
+        [Total ROs] - [RO Attended]
     )

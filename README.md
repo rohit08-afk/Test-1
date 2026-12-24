@@ -11,27 +11,24 @@ VAR PreviousDate =
         )
     )
 
-VAR PreviousAttended =
-    CALCULATE(
-        DISTINCTCOUNT('GL2 RO Session Attendance'[RO]),
-        FILTER(
-            ALL('GL2 RO Session Attendance'[Session Date]),
-            'GL2 RO Session Attendance'[Session Date] <= PreviousDate
-        ),
-        'GL2 RO Session Attendance'[Effective Attendance] = "Attended"
-    )
+VAR CurrentCount =
+    [GL2 Matrix Not Attended]
 
-VAR PreviousNotAttended =
-    [GL2 Total ROs] - COALESCE(PreviousAttended, 0)
+VAR PreviousCount =
+    CALCULATE(
+        [GL2 Matrix Not Attended],
+        REMOVEFILTERS('GL2 RO Session Attendance'[Session Date]),
+        'GL2 RO Session Attendance'[Session Date] = PreviousDate
+    )
 
 RETURN
     IF(
         ISINSCOPE('GL2 RO Session Attendance'[Session Date])
-            && NOT ISBLANK([GL2 Matrix Not Attended]),
+            && NOT ISBLANK(CurrentCount),
         IF(
             ISBLANK(PreviousDate),
             0,
-            PreviousNotAttended - [GL2 Matrix Not Attended]
+            PreviousCount - CurrentCount
         ),
         BLANK()
     )

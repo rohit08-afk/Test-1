@@ -4,8 +4,7 @@ VAR CurrentDate =
 
 VAR CumulativeAttended =
     CALCULATE(
-        DISTINCTCOUNT('GL2 RO Session Attendance'[RO]),
-        'GL2 RO Session Attendance'[Effective Attendance] = "Attended",
+        [GL2 Actual Session Attendance],
         FILTER(
             ALL('GL2 RO Session Attendance'[Session Date]),
             'GL2 RO Session Attendance'[Session Date] <= CurrentDate
@@ -16,7 +15,7 @@ RETURN
     IF(
         ISINSCOPE('GL2 RO Session Attendance'[Session Date]),
         IF(
-            CurrentDate > TODAY(),
+            ISBLANK([GL2 Actual Session Attendance]),
             BLANK(),
             [GL2 Total ROs] - COALESCE(CumulativeAttended, 0)
         ),

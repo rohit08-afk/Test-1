@@ -1,1 +1,1 @@
-Mainly supply chain planners and inventory analysts. They would use it every morning before their daily planning calls. Upload the latest inventory and supplier data, check potential shortages and prioritise follow-ups.
+Instead of reviewing multiple Excel files, planners would directly check the dashboard for critical shortages. Prioritise supplier follow-ups before daily calls and take proactive action rather than reacting to shortages later. For the first version, would keep it simple with Excel upload, risk flags and a summary dashboard.

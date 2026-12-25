@@ -1,1 +1,1 @@
-Would expand the folders in the Library panel and search by filename. If still unable to locate it, check the Agent chat for the file path or ask Agent directly. Would avoid creating a duplicate file.
+Would first refresh the browser and try opening the Tool Launcher again. If still not working, reopen the workspace and check if other tools are accessible. Could also try another browser to rule out a browser issue.

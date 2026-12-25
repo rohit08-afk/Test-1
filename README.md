@@ -1,1 +1,1 @@
-Would look for red text, keywords like Error, Failed or Exception. Routine logs usually show normal app activity or server status. Would copy the exact error message, share it with Agent and verify the fix in Preview. If unresolved, roll back to the last working Checkpoint.
+Would expand the folders in the Library panel and search by filename. If still unable to locate it, check the Agent chat for the file path or ask Agent directly. Would avoid creating a duplicate file.

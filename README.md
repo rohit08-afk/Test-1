@@ -1,2 +1,1 @@
-Yes. Upload Excel files with inventory, demand and supplier data. The app compares available stock against demand and flags shortages and delayed supplies. Displays critical items on a simple dashboard. Would test with sample data first, without any ERP integration or complex forecasting.
 Would start with a small pilot team of 5-6 planners and analysts. Similar daily workflow, so one dashboard should work for all. Can build and test using dummy Excel data, validate the shortage flags manually and take feedback from the team before expanding further.

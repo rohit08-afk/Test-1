@@ -1,5 +1,2 @@
-Generative AI learns from data and generates forecasts, scenarios and recommendations, unlike traditional inventory systems that rely on predefined rules.
-For our stockouts, I recommend demand forecasting and dynamic replenishment. For excess inventory, AI can recommend optimized purchasing, stock transfers and markdowns.
-Retailers like Walmart use AI-powered demand forecasting and inventory management to improve product availability and reduce waste.
-To address concerns about accuracy, implementation costs and data security, we should use reliable data, human oversight and controlled access.
-I recommend starting with an 8-week pilot focused on popular electronics and slow-moving products, integrating existing sales and inventory data. We should measure forecast accuracy, stockout rates, holding costs and ROI before scaling across the business.
+We should run AI recommendations alongside existing inventory systems during the pilot, validate data accuracy, maintain safety stock thresholds and require human approval for major inventory changes. Staff should receive practical training, clear guidance and regular feedback sessions, positioning AI as a decision-support tool rather than a replacement.
+A relevant case study is Franprix, which achieved 67% fewer stockouts and a €17 million reduction in inventory value through AI-driven forecasting and replenishment, supported by employee training and change management. This demonstrates the potential of AI-based inventory optimization, although GenAI-specific benefits should be validated during our pilot. 
